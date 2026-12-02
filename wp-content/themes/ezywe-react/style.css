@@ -1,0 +1,10 @@
+/*
+Theme Name: EzyWe React
+Theme URI: https://ezywe.com/
+Author: EzyWe
+Description: Bridge theme that serves the EzyWe React frontend. WordPress (with the EzyWe LMS plugin and Yoast SEO) is the CMS; this theme outputs SEO tags server-side, a crawlable HTML fallback, and mounts the React app. React source lives in /frontend.
+Version: 1.0.0
+Requires PHP: 7.4
+License: GNU General Public License v2 or later
+Text Domain: ezywe-react
+*/

@@ -1,0 +1,23 @@
+# Secrets — copy wp-config-sample.php to wp-config.php on each server
+wp-config.php
+.env
+.env.*
+
+# Dependencies (reinstall with `npm install` in /frontend)
+node_modules/
+
+# Media uploads and generated/cache folders
+wp-content/uploads/
+wp-content/upgrade/
+wp-content/cache/
+wp-content/backup*/
+wp-content/debug.log
+
+# Logs, dumps and OS/editor files
+*.log
+*.sql
+*.sql.gz
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

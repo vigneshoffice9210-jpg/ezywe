@@ -1,0 +1,120 @@
+<?php
+/**
+ * Server-rendered, crawlable HTML for each route. React replaces it on load;
+ * search engines and no-JS visitors get real headings, text and links.
+ */
+defined( 'ABSPATH' ) || exit;
+
+function ezt_link( $path, $text ) {
+	return '<a href="' . esc_url( home_url( $path ) ) . '">' . esc_html( $text ) . '</a>';
+}
+
+function ezt_course_list( $courses ) {
+	if ( ! $courses ) {
+		return '';
+	}
+	$h = '<ul class="ssr-list">';
+	foreach ( $courses as $c ) {
+		$h .= '<li><h3>' . ezt_link( $c['path'], $c['title'] ) . '</h3><p>' . esc_html( $c['excerpt'] ) . '</p></li>';
+	}
+	return $h . '</ul>';
+}
+
+function ezt_fallback( $res, $site ) {
+	$d    = $res['data'] ?? array();
+	$type = $res['type'] ?? 'page';
+
+	echo '<div class="ssr"><header class="ssr-header"><a href="' . esc_url( home_url( '/' ) ) . '">' . esc_html( $site['brand'] ?? get_bloginfo( 'name' ) ) . '</a><nav aria-label="Primary">';
+	foreach ( (array) ( $site['nav'] ?? array() ) as $n ) {
+		echo $n['external'] ?? false ? '<a href="' . esc_url( $n['path'] ) . '">' . esc_html( $n['title'] ) . '</a> ' : ezt_link( $n['path'], $n['title'] ) . ' '; // phpcs:ignore
+	}
+	echo '</nav></header><main>';
+
+	switch ( $type ) {
+		case 'home':
+			echo '<h1>' . esc_html( str_replace( '*', '', $d['hero']['title'] ?? '' ) ) . '</h1><p>' . esc_html( $d['hero']['text'] ?? '' ) . '</p>';
+			echo '<h2>Courses</h2>' . ezt_course_list( $d['all'] ?? array() ); // phpcs:ignore
+			if ( ! empty( $d['why'] ) ) {
+				echo '<h2>Why choose us</h2><ul>';
+				foreach ( $d['why'] as $w ) {
+					echo '<li><strong>' . esc_html( $w[0] ) . '</strong> — ' . esc_html( $w[1] ) . '</li>';
+				}
+				echo '</ul>';
+			}
+			if ( ! empty( $d['faqs'] ) ) {
+				echo '<h2>Frequently asked questions</h2>';
+				foreach ( $d['faqs'] as $f ) {
+					echo '<h3>' . esc_html( $f[0] ) . '</h3><p>' . esc_html( $f[1] ) . '</p>';
+				}
+			}
+			break;
+
+		case 'courses':
+			echo '<h1>All Courses</h1>' . ezt_course_list( $d['courses'] ?? array() ); // phpcs:ignore
+			break;
+
+		case 'category':
+			echo '<h1>' . esc_html( $d['term']['name'] ) . ' Courses</h1><p>' . esc_html( $d['term']['description'] ) . '</p>' . ezt_course_list( $d['courses'] ?? array() ); // phpcs:ignore
+			break;
+
+		case 'course':
+			echo '<nav aria-label="Breadcrumb">' . ezt_link( '/', 'Home' ) . ' / ' . ezt_link( '/courses/', 'Courses' ) . ' / ' . esc_html( $d['title'] ) . '</nav>'; // phpcs:ignore
+			echo '<h1>' . esc_html( $d['title'] ) . '</h1><p>' . esc_html( $d['tagline'] ) . '</p>';
+			echo '<p>Duration: ' . esc_html( $d['duration'] ) . ' · Mode: ' . esc_html( $d['mode'] ) . ' · Level: ' . esc_html( $d['level'] ) . '</p>';
+			echo wp_kses_post( $d['content'] );
+			if ( $d['highlights'] ) {
+				echo '<h2>Course highlights</h2><ul><li>' . implode( '</li><li>', array_map( 'esc_html', $d['highlights'] ) ) . '</li></ul>';
+			}
+			if ( $d['modules'] ) {
+				echo '<h2>' . esc_html( $d['title'] ) . ' Syllabus</h2>';
+				foreach ( $d['modules'] as $m ) {
+					echo '<h3>' . esc_html( $m['title'] ) . '</h3><ul><li>' . implode( '</li><li>', array_map( 'esc_html', (array) $m['topics'] ) ) . '</li></ul>';
+				}
+			}
+			if ( $d['skills'] ) {
+				echo '<h2>Tools &amp; skills</h2><p>' . esc_html( implode( ', ', $d['skills'] ) ) . '</p>';
+			}
+			if ( $d['projects'] ) {
+				echo '<h2>Projects</h2>';
+				foreach ( $d['projects'] as $p ) {
+					echo '<h3>' . esc_html( $p['title'] ) . '</h3><p>' . esc_html( $p['description'] ) . '</p>';
+				}
+			}
+			if ( $d['careers'] ) {
+				echo '<h2>Career opportunities</h2><ul><li>' . implode( '</li><li>', array_map( 'esc_html', $d['careers'] ) ) . '</li></ul>';
+			}
+			if ( $d['faqs'] ) {
+				echo '<h2>FAQs</h2>';
+				foreach ( $d['faqs'] as $f ) {
+					echo '<h3>' . esc_html( $f['q'] ) . '</h3><p>' . esc_html( $f['a'] ) . '</p>';
+				}
+			}
+			echo '<h2>Related courses</h2>' . ezt_course_list( $d['related'] ); // phpcs:ignore
+			break;
+
+		case 'blog':
+			echo '<h1>' . esc_html( $d['title'] ) . '</h1><ul>';
+			foreach ( $d['posts'] as $p ) {
+				echo '<li><h2>' . ezt_link( $p['path'], $p['title'] ) . '</h2><p>' . esc_html( $p['excerpt'] ) . '</p></li>'; // phpcs:ignore
+			}
+			echo '</ul>';
+			break;
+
+		case 'post':
+			echo '<article><h1>' . esc_html( $d['title'] ) . '</h1><p><time datetime="' . esc_attr( $d['date'] ) . '">' . esc_html( mysql2date( get_option( 'date_format' ), $d['date'] ) ) . '</time></p>' . wp_kses_post( $d['content'] ) . '</article>';
+			break;
+
+		case '404':
+			echo '<h1>Page not found</h1><p>' . ezt_link( '/courses/', 'Browse all courses' ) . '</p>'; // phpcs:ignore
+			break;
+
+		default:
+			echo '<h1>' . esc_html( $d['title'] ?? '' ) . '</h1>' . wp_kses_post( $d['content'] ?? '' );
+	}
+
+	echo '</main><footer class="ssr-footer"><nav aria-label="Courses">';
+	foreach ( (array) ( $site['courses'] ?? array() ) as $c ) {
+		echo ezt_link( $c['path'], $c['title'] ) . ' '; // phpcs:ignore
+	}
+	echo '</nav></footer></div>';
+}

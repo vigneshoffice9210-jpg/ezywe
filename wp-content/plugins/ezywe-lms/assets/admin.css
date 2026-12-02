@@ -1,0 +1,25 @@
+.ezl-box { margin: -6px -12px -12px; }
+.ezl-tabs { display: flex; gap: 2px; padding: 0 12px; border-bottom: 1px solid #dcdcde; background: #f6f3ff; }
+.ezl-tab { border: 0; background: none; padding: 12px 16px; font-weight: 600; cursor: pointer; color: #50575e; border-bottom: 3px solid transparent; }
+.ezl-tab.is-active { color: #6a1bd8; border-bottom-color: #6a1bd8; }
+.ezl-panel { display: none; padding: 16px 16px 4px; }
+.ezl-panel.is-active { display: block; }
+.ezl-f { margin: 0 0 16px; }
+.ezl-f label { display: block; font-weight: 600; margin-bottom: 6px; }
+.ezl-f input[type=text], .ezl-f input[type=number], .ezl-f input[type=date], .ezl-f select, .ezl-f textarea { width: 100%; max-width: 760px; }
+.ezl-f--checkbox { display: flex; gap: 8px; align-items: center; }
+.ezl-f--checkbox label { order: 2; margin: 0; }
+.ezl-repeater h3 { margin: 4px 0 12px; font-size: 14px; }
+.ezl-rows { display: grid; gap: 10px; margin-bottom: 12px; }
+.ezl-row { border: 1px solid #dcdcde; border-radius: 8px; background: #fff; }
+.ezl-row__bar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #fafafa; border-bottom: 1px solid #eee; border-radius: 8px 8px 0 0; }
+.ezl-row__handle { color: #a7aaad; }
+.ezl-row__actions { margin-left: auto; display: flex; gap: 10px; }
+.ezl-remove { color: #b32d2e !important; }
+.ezl-row__fields { padding: 12px 12px 0; }
+.ezl-help { margin: 8px 16px 16px; padding: 10px 12px; background: #f6f3ff; border-left: 3px solid #6a1bd8; color: #50575e; }
+.ezl-settings .form-table th { width: 260px; }
+.ezl-settings textarea { width: 100%; max-width: 760px; }
+.ezl-settings h2 { margin-top: 32px; padding-top: 16px; border-top: 1px solid #dcdcde; }
+.ezl-enquiry td { padding: 8px 12px; vertical-align: top; }
+.ezl-enquiry th { text-align: left; padding: 8px 12px; width: 140px; }
