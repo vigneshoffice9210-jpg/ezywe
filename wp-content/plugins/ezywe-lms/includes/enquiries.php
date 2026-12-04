@@ -28,6 +28,9 @@ function ezl_handle_enquiry( WP_REST_Request $req ) {
 	$mode    = sanitize_text_field( $p['mode'] ?? '' );
 	$message = sanitize_textarea_field( $p['message'] ?? '' );
 	$source  = esc_url_raw( $p['source'] ?? '' );
+	$type    = 'corporate' === ( $p['type'] ?? '' ) ? 'corporate' : 'course';
+	$company = sanitize_text_field( $p['company'] ?? '' );
+	$team    = sanitize_text_field( $p['team_size'] ?? '' );
 
 	$errors = array();
 	if ( strlen( $name ) < 2 ) {
@@ -38,6 +41,9 @@ function ezl_handle_enquiry( WP_REST_Request $req ) {
 	}
 	if ( strlen( preg_replace( '/\D/', '', $phone ) ) < 8 ) {
 		$errors['phone'] = __( 'Enter a phone number with at least 8 digits.', 'ezywe-lms' );
+	}
+	if ( 'corporate' === $type && strlen( $company ) < 2 ) {
+		$errors['company'] = __( 'Enter your company name.', 'ezywe-lms' );
 	}
 	if ( $errors ) {
 		return new WP_REST_Response( array( 'ok' => false, 'errors' => $errors ), 422 );
@@ -55,15 +61,16 @@ function ezl_handle_enquiry( WP_REST_Request $req ) {
 	$id = wp_insert_post( array(
 		'post_type'   => 'ezl_enquiry',
 		'post_status' => 'private',
-		'post_title'  => $name . ( $course ? ' — ' . $course : '' ),
+		'post_title'  => ( 'corporate' === $type ? '[Corporate] ' . $company . ' — ' . $name : $name ) . ( $course ? ' — ' . $course : '' ),
 	) );
-	foreach ( compact( 'name', 'email', 'phone', 'course', 'mode', 'message', 'source' ) as $k => $v ) {
+	foreach ( compact( 'name', 'email', 'phone', 'course', 'mode', 'message', 'source', 'type', 'company', 'team' ) as $k => $v ) {
 		update_post_meta( $id, '_ezl_' . $k, $v );
 	}
 	update_post_meta( $id, '_ezl_status', 'new' );
 
 	$to   = ezl_opt( 'enquiry_to' ) ? ezl_opt( 'enquiry_to' ) : get_option( 'admin_email' );
-	$body = "New course enquiry\n\nName: $name\nEmail: $email\nPhone: $phone\nCourse: $course\nMode: $mode\n\nMessage:\n$message\n\nPage: $source\n\nView all enquiries: " . admin_url( 'edit.php?post_type=ezl_enquiry' );
+	$head = 'corporate' === $type ? "New CORPORATE training enquiry\n\nCompany: $company\nTeam size: $team\n" : "New course enquiry\n";
+	$body = $head . "\nName: $name\nEmail: $email\nPhone: $phone\nCourse: $course\nMode: $mode\n\nMessage:\n$message\n\nPage: $source\n\nView all enquiries: " . admin_url( 'edit.php?post_type=ezl_enquiry' );
 	wp_mail( $to, sprintf( '[%s] New enquiry: %s', ezl_opt( 'brand' ), $course ? $course : $name ), $body, array( 'Reply-To: ' . $name . ' <' . $email . '>' ) );
 
 	return rest_ensure_response( array( 'ok' => true ) );

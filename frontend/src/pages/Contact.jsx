@@ -4,6 +4,7 @@ import Icon from '../components/Icon.jsx';
 import { Crumbs, Html } from '../components/Bits.jsx';
 
 export default function Contact({ data }) {
+  const hd = (k) => (data.heads || {})[k] || {};
   const { site } = useSite();
   const c = site.contact || {};
   return (
@@ -29,7 +30,8 @@ export default function Contact({ data }) {
             </ul>
           </div>
           <div className="contact__form panel">
-            <h2 className="h4">Send us a message</h2>
+            <h2 className="h4">{hd('form').title || 'Send us a message'}</h2>
+            {hd('form').text && <p>{hd('form').text}</p>}
             <EnquiryForm submitLabel="Send message" />
           </div>
         </div>

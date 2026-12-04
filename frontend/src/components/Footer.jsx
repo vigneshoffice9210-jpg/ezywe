@@ -4,11 +4,13 @@ import { boot } from '../lib/api.js';
 import Brand from './Brand.jsx';
 import Icon from './Icon.jsx';
 
-const SOCIAL_LABEL = { instagram: 'Instagram', linkedin: 'LinkedIn', youtube: 'YouTube', facebook: 'Facebook', x: 'X' };
+const SOCIAL_LABEL = { instagram: 'Instagram', linkedin: 'LinkedIn', youtube: 'YouTube', facebook: 'Facebook', x: 'X (Twitter)' };
 
 export default function Footer() {
-  const { site } = useSite();
+  const { site, openEnquiry } = useSite();
   const c = site.contact || {};
+  // All networks are always shown; ones without a URL in Site Settings are placeholders.
+  const social = Object.keys(SOCIAL_LABEL).map((k) => [k, (site.social || {})[k] || '']);
   const year = new Date().getFullYear();
 
   return (
@@ -17,37 +19,34 @@ export default function Footer() {
         <div className="site-footer__about">
           <Brand name={site.brand || 'EzyWe'} id="ftr" />
           <p>{site.footerAbout}</p>
-          {site.social && Object.keys(site.social).length > 0 && (
-            <div className="socials">
-              {Object.entries(site.social).map(([k, url]) => (
-                <a key={k} href={url} target="_blank" rel="noopener noreferrer" aria-label={SOCIAL_LABEL[k] || k}>
-                  <Icon name={k} size={18} />
-                </a>
+          <div className="site-footer__follow">
+            <h2 className="site-footer__title">Follow us</h2>
+            <ul className="socials" aria-label="Social media">
+              {social.map(([k, url]) => (
+                <li key={k}>
+                  {url ? (
+                    <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`${site.brand || 'EzyWe'} on ${SOCIAL_LABEL[k]}`} className={`socials__${k}`}>
+                      <Icon name={k} size={18} />
+                    </a>
+                  ) : (
+                    <span className={`socials__${k} is-soon`} title={`${SOCIAL_LABEL[k]} — coming soon`} aria-label={`${SOCIAL_LABEL[k]} (coming soon)`} role="img">
+                      <Icon name={k} size={18} />
+                    </span>
+                  )}
+                </li>
               ))}
-            </div>
-          )}
+            </ul>
+          </div>
         </div>
 
-        <div>
-          <h2 className="site-footer__title">Courses</h2>
-          <ul>
-            {(site.courses || []).slice(0, 10).map((co) => (
-              <li key={co.path}><Link to={co.path}>{co.title}</Link></li>
-            ))}
-          </ul>
-        </div>
-
-        <div>
+        <nav aria-label="Footer">
           <h2 className="site-footer__title">Explore</h2>
           <ul>
-            {(site.categories || []).map((cat) => (
-              <li key={cat.path}><Link to={cat.path}>{cat.name}</Link></li>
-            ))}
             {(site.footerNav || []).map((n) => (
               <li key={n.path + n.title}>{n.external ? <a href={n.path}>{n.title}</a> : <Link to={n.path}>{n.title}</Link>}</li>
             ))}
           </ul>
-        </div>
+        </nav>
 
         <div>
           <h2 className="site-footer__title">Talk to a counsellor</h2>
@@ -57,6 +56,9 @@ export default function Footer() {
             {c.address && <li><Icon name="pin" /><span>{c.address}</span></li>}
             {c.hours && <li><Icon name="clock" /><span>{c.hours}</span></li>}
           </ul>
+          <button type="button" className="btn btn--accent btn--sm site-footer__cta" onClick={() => openEnquiry('')}>
+            Book a free demo <Icon name="arrow" />
+          </button>
         </div>
       </div>
       <div className="container site-footer__bottom">

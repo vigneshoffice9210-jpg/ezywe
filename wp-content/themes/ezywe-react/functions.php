@@ -87,3 +87,5 @@ add_action( 'wp_footer', function () {
 add_filter( 'do_redirect_guess_404_permalink', '__return_false' );
 
 require get_template_directory() . '/inc/fallback.php';
+require get_template_directory() . '/inc/shell.php';     // ezt_render(): the page every template prints.
+require get_template_directory() . '/inc/templates.php'; // Templates per menu page + common course template, and their fields.

@@ -12,10 +12,11 @@ import { HeroVisual } from '../components/Visuals.jsx';
 const WHY_ICONS = ['laptop', 'users', 'bot', 'briefcase', 'calendar', 'award'];
 
 export default function Home({ data }) {
+  const hd = (k) => (data.heads || {})[k] || {};
   const { site, openEnquiry } = useSite();
   const {
     hero = {}, stats = [], why = [], journey = [], faqs = [], featured = [], all = [], batches = [], posts = [],
-    trainers = [], testimonials = [], partners = [],
+    trainers = [], testimonials = [], partners = [], finderPoints = [], ctaPoints = [],
   } = data;
   const trust = site.trust || {};
   const [tab, setTab] = useState('all');
@@ -68,9 +69,9 @@ export default function Home({ data }) {
         <div className="container">
           <div className="section-head section-head--row">
             <div>
-              <span className="eyebrow">Popular courses</span>
-              <h2 id="pop-title">Job-ready courses with a clear syllabus</h2>
-              <p>Every course lists its modules, projects, tools and batch dates up front, so you know exactly what you are signing up for.</p>
+              {hd('courses').eyebrow && <span className="eyebrow">{hd('courses').eyebrow}</span>}
+              <h2 id="pop-title">{hd('courses').title}</h2>
+              {hd('courses').text && <p>{hd('courses').text}</p>}
             </div>
             <Link to="/courses/" className="btn btn--outline">View all courses <Icon name="arrow" /></Link>
           </div>
@@ -94,7 +95,7 @@ export default function Home({ data }) {
       {why.length > 0 && (
         <section className="section section--dark" aria-labelledby="why-title">
           <div className="container">
-            <SectionHead eyebrow="Why EzyWe" title="Training that is built around getting you hired" id="why-title" text="Small batches, practical projects and honest guidance — from your first class to your first interview." />
+            <SectionHead eyebrow={hd('why').eyebrow} title={hd('why').title} id="why-title" text={hd('why').text} />
             <div className="features">
               {why.map(([t, d], i) => (
                 <article key={t} className="feature">
@@ -112,7 +113,7 @@ export default function Home({ data }) {
       {journey.length > 0 && (
         <section className="section" aria-labelledby="journey-title">
           <div className="container">
-            <SectionHead eyebrow="How it works" title="Your path from first class to first job" id="journey-title" />
+            <SectionHead eyebrow={hd('journey').eyebrow} title={hd('journey').title} id="journey-title" text={hd('journey').text} />
             <ol className="journey">
               {journey.map(([t, d], i) => (
                 <li key={t}>
@@ -130,14 +131,10 @@ export default function Home({ data }) {
       <section className="section section--glow" aria-labelledby="finder-title">
         <div className="container split">
           <div>
-            <span className="eyebrow">Course finder</span>
-            <h2 id="finder-title">Not sure which course is right for you?</h2>
-            <p className="lead">Answer two quick questions and we will suggest where to start. Prefer to talk it through? Our counsellors will map a path for you — free.</p>
-            <ul className="checks">
-              <li><Icon name="check" />Advice based on your background and goals</li>
-              <li><Icon name="check" />Honest answers about fees, duration and outcomes</li>
-              <li><Icon name="check" />No pressure to enrol</li>
-            </ul>
+            {hd('finder').eyebrow && <span className="eyebrow">{hd('finder').eyebrow}</span>}
+            <h2 id="finder-title">{hd('finder').title}</h2>
+            {hd('finder').text && <p className="lead">{hd('finder').text}</p>}
+            {finderPoints.length > 0 && <ul className="checks">{finderPoints.map((p) => <li key={p}><Icon name="check" />{p}</li>)}</ul>}
             <div className="split__actions">
               <button type="button" className="btn btn--primary" onClick={() => openEnquiry('')}>Request a call back</button>
               {ct.whatsapp && <a className="btn btn--outline" href={`https://wa.me/${ct.whatsapp}`} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" /> Chat on WhatsApp</a>}
@@ -158,7 +155,7 @@ export default function Home({ data }) {
       {testimonials.length > 0 && (
         <section className="section" aria-labelledby="rev-title">
           <div className="container">
-            <SectionHead eyebrow="Student reviews" title="What our learners say" id="rev-title" />
+            <SectionHead eyebrow={hd('reviews').eyebrow} title={hd('reviews').title} id="rev-title" text={hd('reviews').text} />
             <Testimonials items={testimonials} />
           </div>
         </section>
@@ -170,8 +167,9 @@ export default function Home({ data }) {
           <div className="container">
             <div className="section-head section-head--row">
               <div>
-                <span className="eyebrow">Upcoming batches</span>
-                <h2 id="batch-title">Reserve your seat in the next batch</h2>
+                {hd('batches').eyebrow && <span className="eyebrow">{hd('batches').eyebrow}</span>}
+                <h2 id="batch-title">{hd('batches').title}</h2>
+                {hd('batches').text && <p>{hd('batches').text}</p>}
               </div>
               <Link to="/courses/" className="link-arrow">All courses <Icon name="arrow" /></Link>
             </div>
@@ -204,9 +202,9 @@ export default function Home({ data }) {
         <section className="section section--tint" aria-labelledby="faq-title">
           <div className="container faq-split">
             <div>
-              <span className="eyebrow">FAQ</span>
-              <h2 id="faq-title">Questions students ask us</h2>
-              <p className="lead">Can’t find your answer? Speak to a counsellor — we reply to every enquiry.</p>
+              {hd('faq').eyebrow && <span className="eyebrow">{hd('faq').eyebrow}</span>}
+              <h2 id="faq-title">{hd('faq').title}</h2>
+              {hd('faq').text && <p className="lead">{hd('faq').text}</p>}
               <ul className="contact-mini">
                 {ct.phone && <li><Icon name="phone" /><a href={`tel:${ct.phone.replace(/[^\d+]/g, '')}`}>{ct.phone}</a></li>}
                 {ct.email && <li><Icon name="mail" /><a href={`mailto:${ct.email}`}>{ct.email}</a></li>}
@@ -223,7 +221,7 @@ export default function Home({ data }) {
         <section className="section" aria-labelledby="blog-title">
           <div className="container">
             <div className="section-head section-head--row">
-              <div><span className="eyebrow">Career guides</span><h2 id="blog-title">From our blog</h2></div>
+              <div>{hd('blog').eyebrow && <span className="eyebrow">{hd('blog').eyebrow}</span>}<h2 id="blog-title">{hd('blog').title}</h2>{hd('blog').text && <p>{hd('blog').text}</p>}</div>
               <Link to="/blog/" className="link-arrow">All articles <Icon name="arrow" /></Link>
             </div>
             <div className="grid grid--3">
@@ -244,20 +242,16 @@ export default function Home({ data }) {
       <section className="cta-form" aria-labelledby="cta-title">
         <div className="container cta-form__inner">
           <div>
-            <span className="eyebrow eyebrow--light">Free career counselling</span>
-            <h2 id="cta-title">Start with a free demo class</h2>
-            <p>See how we teach, meet your trainer and get the full syllabus, fees and batch dates — before you pay anything.</p>
-            <ul className="checks checks--light">
-              <li><Icon name="check" />Personalised course recommendation</li>
-              <li><Icon name="check" />Weekday, weekend and fast-track batches</li>
-              <li><Icon name="check" />No payment needed for the demo</li>
-            </ul>
+            {hd('cta').eyebrow && <span className="eyebrow eyebrow--light">{hd('cta').eyebrow}</span>}
+            <h2 id="cta-title">{hd('cta').title}</h2>
+            {hd('cta').text && <p>{hd('cta').text}</p>}
+            {ctaPoints.length > 0 && <ul className="checks checks--light">{ctaPoints.map((p) => <li key={p}><Icon name="check" />{p}</li>)}</ul>}
             {ct.phone && <a className="cta-form__phone" href={`tel:${ct.phone.replace(/[^\d+]/g, '')}`}><Icon name="phone" /> {ct.phone}</a>}
           </div>
           <div className="form-card">
             <div className="form-card__head">
-              <h3 className="h4">Book your free demo</h3>
-              <p>We’ll call you to fix a time that suits you.</p>
+              <h3 className="h4">{hd('form').title}</h3>
+              {hd('form').text && <p>{hd('form').text}</p>}
             </div>
             <EnquiryForm compact submitLabel="Book my free demo" />
           </div>

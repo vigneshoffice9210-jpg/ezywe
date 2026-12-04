@@ -11,7 +11,10 @@ import Course from './pages/Course.jsx';
 import Blog from './pages/Blog.jsx';
 import Post from './pages/Post.jsx';
 import Page from './pages/Page.jsx';
+import About from './pages/About.jsx';
 import Contact from './pages/Contact.jsx';
+import Corporate from './pages/Corporate.jsx';
+import Placements from './pages/Placements.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 const SiteContext = createContext({ site: {}, openEnquiry: () => {} });
@@ -25,8 +28,10 @@ const VIEWS = {
   blog: Blog,
   post: Post,
   page: Page,
-  about: Page,
+  about: About,
   contact: Contact,
+  corporate: Corporate,
+  placements: Placements,
   404: NotFound,
 };
 

@@ -65,6 +65,28 @@ function ezt_fallback( $res, $site ) {
 			if ( $d['highlights'] ) {
 				echo '<h2>Course highlights</h2><ul><li>' . implode( '</li><li>', array_map( 'esc_html', $d['highlights'] ) ) . '</li></ul>';
 			}
+			if ( ! empty( $d['learn'] ) ) {
+				echo '<h2>What you’ll learn</h2>';
+				foreach ( $d['learn'] as $l ) {
+					echo '<h3>' . esc_html( $l['title'] ) . '</h3><p>' . esc_html( $l['description'] ) . '</p>';
+				}
+			}
+			if ( ! empty( $d['batches'] ) ) {
+				echo '<h2>Upcoming batches</h2><ul>';
+				foreach ( $d['batches'] as $b ) {
+					echo '<li>' . esc_html( trim( ( $b['date'] ?? '' ) . ' · ' . ( $b['timing'] ?? '' ) . ' · ' . ( $b['mode'] ?? '' ), ' ·' ) ) . '</li>';
+				}
+				echo '</ul>';
+			}
+			if ( ! empty( $d['audience'] ) ) {
+				echo '<h2>Who can join</h2><ul><li>' . implode( '</li><li>', array_map( 'esc_html', $d['audience'] ) ) . '</li></ul>';
+			}
+			if ( ! empty( $d['included'] ) ) {
+				echo '<h2>What’s included</h2>';
+				foreach ( $d['included'] as $f ) {
+					echo '<h3>' . esc_html( $f['title'] ) . '</h3><ul><li>' . implode( '</li><li>', array_map( 'esc_html', (array) ( $f['points'] ?? array() ) ) ) . '</li></ul>';
+				}
+			}
 			if ( $d['modules'] ) {
 				echo '<h2>' . esc_html( $d['title'] ) . ' Syllabus</h2>';
 				foreach ( $d['modules'] as $m ) {
@@ -82,6 +104,16 @@ function ezt_fallback( $res, $site ) {
 			}
 			if ( $d['careers'] ) {
 				echo '<h2>Career opportunities</h2><ul><li>' . implode( '</li><li>', array_map( 'esc_html', $d['careers'] ) ) . '</li></ul>';
+			}
+			if ( ! empty( $d['salaries'] ) ) {
+				echo '<h2>Salary ranges</h2><table><tr><th>Job role</th><th>Typical salary</th></tr>';
+				foreach ( $d['salaries'] as $s ) {
+					echo '<tr><td>' . esc_html( $s['role'] ) . '</td><td>' . esc_html( $s['salary'] ) . '</td></tr>';
+				}
+				echo '</table>';
+			}
+			if ( ! empty( $d['certification'] ) ) {
+				echo '<h2>Certification</h2><p>' . esc_html( $d['certification'] ) . '</p>';
 			}
 			if ( $d['faqs'] ) {
 				echo '<h2>FAQs</h2>';
@@ -101,7 +133,80 @@ function ezt_fallback( $res, $site ) {
 			break;
 
 		case 'post':
-			echo '<article><h1>' . esc_html( $d['title'] ) . '</h1><p><time datetime="' . esc_attr( $d['date'] ) . '">' . esc_html( mysql2date( get_option( 'date_format' ), $d['date'] ) ) . '</time></p>' . wp_kses_post( $d['content'] ) . '</article>';
+			echo '<article><h1>' . esc_html( $d['title'] ) . '</h1><p>By ' . esc_html( $d['author']['name'] ?? '' ) . ' · Updated <time datetime="' . esc_attr( $d['modified'] ?? $d['date'] ) . '">' . esc_html( mysql2date( get_option( 'date_format' ), $d['modified'] ?? $d['date'] ) ) . '</time></p>';
+			if ( ! empty( $d['takeaways'] ) ) {
+				echo '<h2>Key takeaways</h2><ul>';
+				foreach ( $d['takeaways'] as $t ) {
+					echo '<li>' . esc_html( $t ) . '</li>';
+				}
+				echo '</ul>';
+			}
+			echo wp_kses_post( $d['content'] );
+			if ( ! empty( $d['course'] ) ) {
+				echo '<p>Recommended course: ' . ezt_link( $d['course']['path'], $d['course']['title'] ) . '</p>'; // phpcs:ignore
+			}
+			if ( ! empty( $d['faqs'] ) ) {
+				echo '<h2>Frequently asked questions</h2>';
+				foreach ( $d['faqs'] as $f ) {
+					echo '<h3>' . esc_html( $f[0] ) . '</h3><p>' . esc_html( $f[1] ) . '</p>';
+				}
+			}
+			foreach ( (array) ( $d['related'] ?? array() ) as $r ) {
+				echo '<p>' . ezt_link( $r['path'], $r['title'] ) . '</p>'; // phpcs:ignore
+			}
+			echo '</article>';
+			break;
+
+		case 'corporate':
+			$c = (array) ( $d['corporate'] ?? array() );
+			echo '<h1>' . esc_html( $d['title'] ?? '' ) . '</h1><p>' . esc_html( $d['excerpt'] ?? '' ) . '</p>' . wp_kses_post( $d['content'] ?? '' );
+			$sections = array( 'benefits' => 'Why companies train with us', 'modes' => 'Delivery formats', 'process' => 'How it works' );
+			foreach ( $sections as $key => $heading ) {
+				if ( ! empty( $c[ $key ] ) ) {
+					echo '<h2>' . esc_html( $heading ) . '</h2><ul>';
+					foreach ( $c[ $key ] as $row ) {
+						echo '<li><strong>' . esc_html( $row[0] ) . '</strong> — ' . esc_html( $row[1] ?? '' ) . '</li>';
+					}
+					echo '</ul>';
+				}
+			}
+			if ( ! empty( $c['programs'] ) ) {
+				echo '<h2>Training programmes</h2>';
+				foreach ( $c['programs'] as $p ) {
+					echo '<h3>' . ezt_link( $p['path'], $p['name'] ) . '</h3><ul>'; // phpcs:ignore
+					foreach ( (array) ( $p['courses'] ?? array() ) as $co ) {
+						echo '<li>' . ezt_link( $co['path'], $co['title'] ) . '</li>'; // phpcs:ignore
+					}
+					echo '</ul>';
+				}
+			}
+			if ( ! empty( $c['industries'] ) ) {
+				echo '<h2>Teams we train</h2><p>' . esc_html( implode( ' · ', $c['industries'] ) ) . '</p>';
+			}
+			if ( ! empty( $c['faqs'] ) ) {
+				echo '<h2>Frequently asked questions</h2>';
+				foreach ( $c['faqs'] as $f ) {
+					echo '<h3>' . esc_html( $f[0] ) . '</h3><p>' . esc_html( $f[1] ) . '</p>';
+				}
+			}
+			break;
+
+		case 'placements':
+			echo '<h1>' . esc_html( $d['title'] ?? '' ) . '</h1><p>' . esc_html( $d['excerpt'] ?? '' ) . '</p>';
+			if ( empty( $d['students'] ) ) {
+				echo '<p>Placement stories are coming soon. ' . ezt_link( '/courses/', 'Explore our courses' ) . '</p>'; // phpcs:ignore
+			} else {
+				echo '<ul class="ssr-list">';
+				foreach ( $d['students'] as $s ) {
+					$line = trim( ( $s['role'] ?? '' ) . ( ! empty( $s['company'] ) ? ' at ' . $s['company'] : '' ) );
+					echo '<li><h2>' . esc_html( $s['name'] ) . '</h2>';
+					echo $line ? '<p>' . esc_html( $line ) . '</p>' : '';
+					echo ! empty( $s['course']['path'] ) ? '<p>Course: ' . ezt_link( $s['course']['path'], $s['course']['title'] ) . '</p>' : ''; // phpcs:ignore
+					echo ! empty( $s['quote'] ) ? '<blockquote>' . esc_html( $s['quote'] ) . '</blockquote>' : '';
+					echo '</li>';
+				}
+				echo '</ul>';
+			}
 			break;
 
 		case '404':

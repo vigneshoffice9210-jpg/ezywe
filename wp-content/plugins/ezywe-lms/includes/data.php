@@ -109,6 +109,8 @@ function ezl_course_full( $p ) {
 	}
 	return array_merge( $card, array(
 		'content'       => apply_filters( 'the_content', $p->post_content ),
+		// Shared section headings: Courses → Course page template.
+		'heads'         => ezl_heads( 'course', 0, array( '{course}' => $card['title'] ) ),
 		'highlights'    => ezl_get( $p->ID, 'highlights' ),
 		'skills'        => ezl_get( $p->ID, 'skills' ),
 		'audience'      => ezl_get( $p->ID, 'audience' ),
@@ -123,7 +125,59 @@ function ezl_course_full( $p ) {
 		'image'         => ezl_img( $p->ID, 'large' ),
 		'modified'      => get_the_modified_date( 'c', $p ),
 		'related'       => array_map( 'ezl_course_card', $rel ),
+		'feeOriginal'   => ezl_get( $p->ID, 'fee_original' ),
+		'enrolled'      => ezl_get( $p->ID, 'enrolled' ),
+		'lms'           => ezl_get( $p->ID, 'lms' ),
+		'stats'         => ezl_course_stats( $p->ID ),
+		'learn'         => ezl_get( $p->ID, 'learn' ),
+		'included'      => ezl_course_included( $p->ID ),
+		'salaries'      => ezl_get( $p->ID, 'salaries' ),
+		'certTypes'     => array_map( function ( $r ) {
+			return array( 'title' => $r[0], 'text' => $r[1] );
+		}, ezl_pairs( ezl_opt( 'cert_types' ) ) ),
+		'comparison'    => ezl_rows( ezl_opt( 'comparison' ), 3 ),
 	), ezl_trust_data() );
+}
+
+/** Pricing-card stats: the course's own list, or built from its hours, modules and projects. */
+function ezl_course_stats( $id ) {
+	$own = array_map( function ( $r ) {
+		return array( 'value' => $r[0], 'label' => $r[1] );
+	}, ezl_pairs( implode( "\n", ezl_get( $id, 'stats' ) ) ) );
+	if ( $own ) {
+		return $own;
+	}
+	$out     = array();
+	$hours   = ezl_get( $id, 'hours' );
+	$modules = ezl_get( $id, 'modules' );
+	$topics  = array_sum( array_map( function ( $m ) {
+		return count( $m['topics'] ?? array() );
+	}, $modules ) );
+	$projects = count( ezl_get( $id, 'projects' ) );
+	if ( $hours ) {
+		$out[] = array( 'value' => (int) $hours . '+', 'label' => 'Learning hours' );
+	}
+	if ( $modules ) {
+		$out[] = array( 'value' => (string) count( $modules ), 'label' => 'Modules' );
+	}
+	if ( $topics ) {
+		$out[] = array( 'value' => $topics . '+', 'label' => 'Topics covered' );
+	}
+	if ( $projects ) {
+		$out[] = array( 'value' => (string) $projects, 'label' => 'Hands-on projects' );
+	}
+	return $out;
+}
+
+/** "What's included": the course's own list, or the Site Settings default. */
+function ezl_course_included( $id ) {
+	$own = ezl_get( $id, 'included' );
+	if ( $own ) {
+		return array_values( $own );
+	}
+	return array_map( function ( $r ) {
+		return array( 'title' => $r[0], 'points' => array_values( array_filter( array_map( 'trim', explode( ';', $r[1] ) ), 'strlen' ) ) );
+	}, ezl_pairs( ezl_opt( 'included' ) ) );
 }
 
 function ezl_all_courses() {
@@ -149,7 +203,10 @@ function ezl_post_card( $p ) {
 		'path'     => ezl_rel( get_permalink( $p ) ),
 		'excerpt'  => wp_strip_all_tags( get_the_excerpt( $p ) ),
 		'date'     => get_the_date( 'c', $p ),
+		'modified' => get_the_modified_date( 'c', $p ),
 		'category' => $cats ? ezl_t( $cats[0]->name ) : '',
+		'catSlug'  => $cats ? $cats[0]->slug : '',
+		'catPath'  => $cats ? ezl_rel( get_category_link( $cats[0] ) ) : '',
 		'image'    => ezl_img( $p->ID, 'medium_large' ),
 		'minutes'  => max( 1, (int) ceil( str_word_count( wp_strip_all_tags( $p->post_content ) ) / 220 ) ),
 	);
@@ -184,9 +241,7 @@ function ezl_site_data() {
 		'brand'      => ezl_opt( 'brand' ),
 		'tagline'    => get_bloginfo( 'description' ),
 		'nav'        => ezl_menu( 'primary', array(
-			array( 'title' => 'Home', 'path' => '/' ),
 			array( 'title' => 'Courses', 'path' => '/courses/' ),
-			array( 'title' => 'About', 'path' => '/about-us/' ),
 			array( 'title' => 'Blog', 'path' => '/blog/' ),
 			array( 'title' => 'Contact', 'path' => '/contact-us/' ),
 		) ),
@@ -205,15 +260,16 @@ function ezl_site_data() {
 			'address'  => ezl_opt( 'address' ),
 			'hours'    => ezl_opt( 'hours' ),
 		),
-		'social'     => array_filter( array(
+		'social'     => array(
 			'instagram' => ezl_opt( 'instagram' ),
 			'linkedin'  => ezl_opt( 'linkedin' ),
 			'youtube'   => ezl_opt( 'youtube' ),
 			'facebook'  => ezl_opt( 'facebook' ),
 			'x'         => ezl_opt( 'x' ),
-		) ),
+		),
 		'currency'   => ezl_opt( 'currency' ),
 		'footerAbout' => ezl_opt( 'footer_about' ),
+		'blogCta'    => array( 'title' => ezl_opt( 'blog_cta_title' ), 'text' => ezl_opt( 'blog_cta_text' ) ),
 		'trust'      => array(
 			'points'      => ezl_lines( ezl_opt( 'trust_points' ) ),
 			'rating'      => ezl_opt( 'rating' ),
@@ -281,46 +337,11 @@ function ezl_resolve( $path ) {
 
 	// Home.
 	if ( ! $parts ) {
-		$front    = (int) get_option( 'page_on_front' );
-		$featured = array_filter( ezl_all_courses(), function ( $c ) {
-			return ezl_get( $c->ID, 'featured' );
-		} );
-		if ( ! $featured ) {
-			$featured = array_slice( ezl_all_courses(), 0, 6 );
-		}
-		$batches = array();
-		foreach ( ezl_all_courses() as $c ) {
-			foreach ( ezl_upcoming_batches( $c->ID ) as $b ) {
-				if ( ! empty( $b['date'] ) ) {
-					$batches[] = array_merge( $b, array( 'course' => ezl_t( get_the_title( $c ) ), 'path' => ezl_rel( get_permalink( $c ) ) ) );
-				}
-			}
-		}
-		usort( $batches, function ( $a, $b ) {
-			return strcmp( $a['date'], $b['date'] );
-		} );
-		$posts = get_posts( array( 'numberposts' => 3 ) );
+		$front = (int) get_option( 'page_on_front' );
 		return array(
 			'status' => 200,
 			'type'   => 'home',
-			'data'   => array_merge( ezl_trust_data(), array(
-				'hero'     => array(
-					'badge'  => ezl_opt( 'hero_badge' ),
-					'title'  => ezl_opt( 'hero_title' ),
-					'text'   => ezl_opt( 'hero_text' ),
-					'image'  => ezl_opt( 'hero_image' ),
-					'rotate' => array_values( array_filter( array_map( 'trim', explode( ',', ezl_opt( 'hero_rotate' ) ) ) ) ),
-				),
-				'stats'    => ezl_pairs( ezl_opt( 'stats' ) ),
-				'why'      => ezl_pairs( ezl_opt( 'why' ) ),
-				'journey'  => ezl_pairs( ezl_opt( 'journey' ) ),
-				'faqs'     => ezl_pairs( ezl_opt( 'home_faqs' ) ),
-				'featured' => array_values( array_map( 'ezl_course_card', $featured ) ),
-				'all'      => array_map( 'ezl_course_card', ezl_all_courses() ),
-				'batches'  => array_slice( $batches, 0, 6 ),
-				'posts'    => array_map( 'ezl_post_card', $posts ),
-				'content'  => $front ? apply_filters( 'the_content', get_post_field( 'post_content', $front ) ) : '',
-			) ),
+			'data'   => ezl_home_data( $front ),
 			'seo'    => ezl_seo_from_meta( $y ? ( $front ? $y->for_post( $front ) : $y->for_home_page() ) : null ),
 		);
 	}
@@ -330,7 +351,7 @@ function ezl_resolve( $path ) {
 		return array(
 			'status' => 200,
 			'type'   => 'courses',
-			'data'   => array( 'courses' => array_map( 'ezl_course_card', ezl_all_courses() ), 'categories' => ezl_categories() ),
+			'data'   => ezl_courses_page_data( ezl_page_kind_id( 'courses' ) ),
 			'seo'    => ezl_seo_from_meta( $y ? $y->for_post_type_archive( 'course' ) : null, 'Courses' ),
 		);
 	}
@@ -361,6 +382,8 @@ function ezl_resolve( $path ) {
 					'term'       => array( 'name' => ezl_t( $t->name ), 'slug' => $t->slug, 'description' => ezl_t( $t->description ) ),
 					'courses'    => array_map( 'ezl_course_card', $courses ),
 					'categories' => ezl_categories(),
+					'heads'      => ezl_heads( 'courses', ezl_page_kind_id( 'courses' ) ),
+					'search'     => ezl_pv( 'courses_search', ezl_page_kind_id( 'courses' ) ),
 				),
 				'seo'    => ezl_seo_from_meta( $y ? $y->for_term( $t->term_id ) : null, $t->name ),
 			);
@@ -379,31 +402,57 @@ function ezl_resolve( $path ) {
 			'status' => 200,
 			'type'   => 'blog',
 			'data'   => array(
-				'title' => $blog_id ? ezl_t( get_the_title( $blog_id ) ) : 'Blog',
-				'posts' => array_map( 'ezl_post_card', $q->posts ),
-				'page'  => $paged,
-				'pages' => (int) $q->max_num_pages,
+				'title'   => $blog_id ? ezl_t( get_the_title( $blog_id ) ) : 'Blog',
+				'intro'   => $blog_id && has_excerpt( $blog_id ) ? get_the_excerpt( $blog_id ) : ezl_heads( 'blog' )['hero']['text'],
+				'heads'   => ezl_heads( 'blog' ),
+				'base'    => '/' . $blog . '/',
+				'posts'   => array_map( 'ezl_post_card', $q->posts ),
+				'found'   => (int) $q->found_posts,
+				'page'    => $paged,
+				'pages'   => (int) $q->max_num_pages,
+				'sidebar' => ezl_blog_sidebar(),
+				'active'  => '',
 			),
 			'seo'    => ezl_seo_from_meta( $y ? $y->for_posts_page() : null, 'Blog' ),
 		);
+	}
+
+	// Blog category archive: /blog/category/{slug}/.
+	if ( $blog === $parts[0] && 3 === count( $parts ) && 'category' === $parts[1] ) {
+		$term = get_category_by_slug( $parts[2] );
+		if ( $term ) {
+			$q = new WP_Query( array( 'post_type' => 'post', 'post_status' => 'publish', 'paged' => $paged, 'posts_per_page' => 9, 'cat' => $term->term_id ) );
+			if ( $paged > 1 && $paged > $q->max_num_pages ) {
+				return ezl_not_found();
+			}
+			return array(
+				'status' => 200,
+				'type'   => 'blog',
+				'data'   => array(
+					'title'   => ezl_t( $term->name ),
+					'intro'   => wp_strip_all_tags( $term->description ),
+					'base'    => ezl_rel( get_category_link( $term ) ),
+					'posts'   => array_map( 'ezl_post_card', $q->posts ),
+					'found'   => (int) $q->found_posts,
+					'page'    => $paged,
+					'pages'   => (int) $q->max_num_pages,
+					'sidebar' => ezl_blog_sidebar(),
+					'active'  => $term->slug,
+					'heads'   => ezl_heads( 'blog' ),
+				),
+				'seo'    => ezl_seo_from_meta( $y ? $y->for_term( $term->term_id ) : null, $term->name ),
+			);
+		}
 	}
 
 	// Single post: /blog/{slug}/.
 	if ( $blog === $parts[0] && 2 === count( $parts ) ) {
 		$p = get_page_by_path( $parts[1], OBJECT, 'post' );
 		if ( $p && 'publish' === $p->post_status ) {
-			$card = ezl_post_card( $p );
-			$more = get_posts( array( 'numberposts' => 3, 'exclude' => array( $p->ID ) ) );
 			return array(
 				'status' => 200,
 				'type'   => 'post',
-				'data'   => array_merge( $card, array(
-					'content'  => apply_filters( 'the_content', $p->post_content ),
-					'modified' => get_the_modified_date( 'c', $p ),
-					'author'   => get_the_author_meta( 'display_name', $p->post_author ),
-					'image'    => ezl_img( $p->ID, 'large' ),
-					'related'  => array_map( 'ezl_post_card', $more ),
-				) ),
+				'data'   => ezl_post_full( $p ),
 				'seo'    => ezl_seo_from_meta( $y ? $y->for_post( $p->ID ) : null, $p->post_title ),
 			);
 		}
@@ -412,23 +461,143 @@ function ezl_resolve( $path ) {
 	// Pages (supports nested paths).
 	$page = get_page_by_path( implode( '/', $parts ), OBJECT, 'page' );
 	if ( $page && 'publish' === $page->post_status && (int) $page->ID !== (int) get_option( 'page_on_front' ) ) {
-		$tpl = 'contact-us' === $page->post_name ? 'contact' : ( 'about-us' === $page->post_name ? 'about' : 'page' );
+		// The page's template (Pages → Edit → Template) picks its layout and content fields.
+		$kind = ezl_page_kind_of( $page->ID );
+		$tpl  = ezl_kind_view( $kind );
+		/** Lets add-on plugins give a page its own frontend template. */
+		$tpl  = apply_filters( 'ezl_page_template', $tpl, $page );
+		$id   = $page->ID;
+		$data = array(
+			'title'   => ezl_t( get_the_title( $page ) ),
+			'excerpt' => has_excerpt( $page ) ? get_the_excerpt( $page ) : '',
+			'content' => apply_filters( 'the_content', $page->post_content ),
+			'image'   => ezl_img( $id, 'large' ),
+			'heads'   => $kind ? ezl_heads( $kind, $id ) : (object) array(),
+		);
+		if ( 'home' === $tpl ) {
+			$data = array_merge( ezl_home_data( $id ), $data );
+		} elseif ( 'about' === $tpl ) {
+			// Highlights, why points and journey steps are shared with the Home page.
+			$data['stats'] = ezl_pairs( ezl_opt( 'stats' ) );
+			$data['why']   = ezl_pairs( ezl_opt( 'why' ) );
+			$data['about'] = array_merge( ezl_trust_data(), array(
+				'image'    => ezl_pv( 'about_image', $id ) ? ezl_pv( 'about_image', $id ) : ezl_img( $id, 'large' ),
+				'quote'    => ezl_pv( 'about_quote', $id ),
+				'mission'  => ezl_pv( 'about_mission', $id ),
+				'vision'   => ezl_pv( 'about_vision', $id ),
+				'audience' => ezl_pairs( ezl_pv( 'about_audience', $id ) ),
+				'values'   => ezl_pairs( ezl_pv( 'about_values', $id ) ),
+				'journey'  => ezl_pairs( ezl_opt( 'journey' ) ),
+				'courses'  => count( ezl_all_courses() ),
+			) );
+		} elseif ( 'corporate' === $tpl ) {
+			$data['corporate'] = ezl_corporate_data( $id );
+		} elseif ( 'courses' === $tpl ) {
+			$data = array_merge( $data, ezl_courses_page_data( $id ) );
+		} elseif ( 'legal' === $kind ) {
+			$data['modified'] = ezl_pv( 'legal_updated', $id ) ? get_the_modified_date( 'c', $page ) : '';
+			if ( ezl_pv( 'legal_toc', $id ) && function_exists( 'ezl_content_toc' ) ) {
+				list( $data['content'], $data['toc'] ) = ezl_content_toc( $data['content'] );
+			}
+			$data['legal'] = true;
+		}
 		return array(
 			'status' => 200,
 			'type'   => $tpl,
-			'data'   => array(
-				'title'   => ezl_t( get_the_title( $page ) ),
-				'excerpt' => has_excerpt( $page ) ? get_the_excerpt( $page ) : '',
-				'content' => apply_filters( 'the_content', $page->post_content ),
-				'image'   => ezl_img( $page->ID, 'large' ),
-				'stats'   => 'about' === $tpl ? ezl_pairs( ezl_opt( 'stats' ) ) : array(),
-				'why'     => 'about' === $tpl ? ezl_pairs( ezl_opt( 'why' ) ) : array(),
-			),
+			/** Lets add-on plugins add data for their page template. */
+			'data'   => apply_filters( 'ezl_page_data', $data, $tpl, $page ),
 			'seo'    => ezl_seo_from_meta( $y ? $y->for_post( $page->ID ) : null, $page->post_title ),
 		);
 	}
 
 	return ezl_not_found();
+}
+
+/** Courses template data: the listing's text from the page ($id) plus every course. */
+function ezl_courses_page_data( $id ) {
+	$p = $id ? get_post( $id ) : null;
+	return array(
+		'title'      => $p ? ezl_t( get_the_title( $p ) ) : __( 'All Courses', 'ezywe-lms' ),
+		'excerpt'    => $p && has_excerpt( $p ) ? get_the_excerpt( $p ) : '',
+		'content'    => $p ? apply_filters( 'the_content', $p->post_content ) : '',
+		'heads'      => ezl_heads( 'courses', $id ),
+		'search'     => ezl_pv( 'courses_search', $id ),
+		'courses'    => array_map( 'ezl_course_card', ezl_all_courses() ),
+		'categories' => ezl_categories(),
+	);
+}
+
+/** Home template data, read from the page that uses it ($id). */
+function ezl_home_data( $id ) {
+	$featured = array_filter( ezl_all_courses(), function ( $c ) {
+		return ezl_get( $c->ID, 'featured' );
+	} );
+	if ( ! $featured ) {
+		$featured = array_slice( ezl_all_courses(), 0, 6 );
+	}
+	$batches = array();
+	foreach ( ezl_all_courses() as $c ) {
+		foreach ( ezl_upcoming_batches( $c->ID ) as $b ) {
+			if ( ! empty( $b['date'] ) ) {
+				$batches[] = array_merge( $b, array( 'course' => ezl_t( get_the_title( $c ) ), 'path' => ezl_rel( get_permalink( $c ) ) ) );
+			}
+		}
+	}
+	usort( $batches, function ( $a, $b ) {
+		return strcmp( $a['date'], $b['date'] );
+	} );
+	$posts = get_posts( array( 'numberposts' => 3 ) );
+	return array_merge( ezl_trust_data(), array(
+		'hero'     => array(
+			'badge'  => ezl_pv( 'hero_badge', $id ),
+			'title'  => ezl_pv( 'hero_title', $id ),
+			'text'   => ezl_pv( 'hero_text', $id ),
+			'image'  => ezl_pv( 'hero_image', $id ),
+			'rotate' => array_values( array_filter( array_map( 'trim', explode( ',', ezl_pv( 'hero_rotate', $id ) ) ) ) ),
+		),
+		'stats'    => ezl_pairs( ezl_pv( 'stats', $id ) ),
+		'why'      => ezl_pairs( ezl_pv( 'why', $id ) ),
+		'journey'  => ezl_pairs( ezl_pv( 'journey', $id ) ),
+		'faqs'     => ezl_pairs( ezl_pv( 'home_faqs', $id ) ),
+		'heads'    => ezl_heads( 'home', $id ),
+		'finderPoints' => ezl_lines( ezl_pv( 'home_finder_points', $id ) ),
+		'ctaPoints'    => ezl_lines( ezl_pv( 'home_cta_points', $id ) ),
+		'featured' => array_values( array_map( 'ezl_course_card', $featured ) ),
+		'all'      => array_map( 'ezl_course_card', ezl_all_courses() ),
+		'batches'  => array_slice( $batches, 0, 6 ),
+		'posts'    => array_map( 'ezl_post_card', $posts ),
+		'content'  => $id ? apply_filters( 'the_content', get_post_field( 'post_content', $id ) ) : '',
+	) );
+}
+
+/** Corporate training page: Site Settings content + courses grouped by category. */
+function ezl_corporate_data( $id = 0 ) {
+	$programs = array();
+	foreach ( ezl_categories() as $cat ) {
+		$courses = get_posts( array(
+			'post_type'   => 'course',
+			'numberposts' => -1,
+			'orderby'     => 'menu_order',
+			'order'       => 'ASC',
+			'tax_query'   => array( array( 'taxonomy' => 'course_category', 'field' => 'slug', 'terms' => $cat['slug'] ) ),
+		) );
+		$programs[] = array_merge( $cat, array(
+			'courses' => array_map( function ( $c ) {
+				return array( 'title' => ezl_t( get_the_title( $c ) ), 'path' => ezl_rel( get_permalink( $c ) ), 'duration' => ezl_get( $c->ID, 'duration' ), 'icon' => ezl_get( $c->ID, 'icon' ) );
+			}, $courses ),
+		) );
+	}
+	return array_merge( ezl_trust_data(), array(
+		'image'      => ezl_pv( 'corp_image', $id ),
+		'stats'      => ezl_pairs( ezl_pv( 'corp_stats', $id ) ),
+		'benefits'   => ezl_pairs( ezl_pv( 'corp_benefits', $id ) ),
+		'modes'      => ezl_pairs( ezl_pv( 'corp_modes', $id ) ),
+		'process'    => ezl_pairs( ezl_pv( 'corp_process', $id ) ),
+		'industries' => ezl_lines( ezl_pv( 'corp_industries', $id ) ),
+		'faqs'       => ezl_pairs( ezl_pv( 'corp_faqs', $id ) ),
+		'heroPoints' => ezl_lines( ezl_pv( 'corp_hero_points', $id ) ),
+		'programs'   => $programs,
+	) );
 }
 
 function ezl_not_found() {

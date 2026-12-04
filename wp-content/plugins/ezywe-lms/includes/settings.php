@@ -15,6 +15,7 @@ function ezl_settings_schema() {
 			'hours'     => array( 'text', __( 'Office hours', 'ezywe-lms' ), 'Mon – Sat, 9:00 AM – 8:00 PM' ),
 			'currency'  => array( 'text', __( 'Currency code for fees (e.g. INR)', 'ezywe-lms' ), 'INR' ),
 			'enquiry_to' => array( 'text', __( 'Send enquiry emails to (defaults to admin email)', 'ezywe-lms' ), '' ),
+			'footer_about'  => array( 'textarea', __( 'Footer about text', 'ezywe-lms' ), 'EzyWe is a career-focused tech training platform helping college students and professionals master in-demand skills through live classes, real projects and placement support.' ),
 		),
 		__( 'Social profiles', 'ezywe-lms' ) => array(
 			'instagram' => array( 'text', 'Instagram URL', '' ),
@@ -22,20 +23,6 @@ function ezl_settings_schema() {
 			'youtube'   => array( 'text', 'YouTube URL', '' ),
 			'facebook'  => array( 'text', 'Facebook URL', '' ),
 			'x'         => array( 'text', 'X (Twitter) URL', '' ),
-		),
-		__( 'Home page', 'ezywe-lms' ) => array(
-			'hero_badge'    => array( 'text', __( 'Hero badge', 'ezywe-lms' ), 'New batches every month · Online & Classroom' ),
-			'hero_title'    => array( 'text', __( 'Hero heading (H1). Wrap the highlighted words in *stars*', 'ezywe-lms' ), 'Learn the skills *AI-era companies* are hiring for' ),
-			'hero_text'     => array( 'textarea', __( 'Hero text', 'ezywe-lms' ), 'Industry-ready IT courses for college students, freshers and career-switchers. Learn by building real projects with mentors, earn a certificate and get placement support.' ),
-			'hero_image'    => array( 'image', __( 'Hero photo (optional — a real photo of your classroom or students works best; leave empty to show the built-in illustration)', 'ezywe-lms' ), '' ),
-			'hero_rotate'   => array( 'text', __( 'Rotating words in the hero (comma separated)', 'ezywe-lms' ), 'Full Stack, Data Science, AI & ML, Cloud, DevOps' ),
-			'stats'         => array( 'textarea', __( 'Highlights — one per line, "Value|Label"', 'ezywe-lms' ), "10+|Career-ready courses\n100%|Hands-on, project-based\n1:1|Mentor doubt support\n2|Learning modes: online & classroom" ),
-			'why'           => array( 'textarea', __( 'Why choose us — one per line, "Title|Description"', 'ezywe-lms' ), "Learn by building|Every module ends with a hands-on lab, and every course with portfolio projects you can show recruiters.\nMentors from the industry|Learn from working professionals who review your code and guide your career choices.\nAI-assisted learning|Practise with AI coding assistants and learn to use them responsibly — the way modern teams work.\nPlacement support|Resume building, mock interviews, LinkedIn optimisation and interview referrals.\nFlexible batches|Weekday, weekend and fast-track batches — online or in the classroom.\nCertification|Earn a course-completion certificate that showcases your projects and skills." ),
-			'journey'       => array( 'textarea', __( 'Learning journey steps — "Title|Description"', 'ezywe-lms' ), "Pick your path|Use the course finder or talk to a counsellor to choose the right track.\nLearn live|Interactive live sessions, recordings and guided labs.\nBuild projects|Ship real-world projects and grow your GitHub portfolio.\nGet certified|Clear assessments and earn your EzyWe certificate.\nGet hired|Mock interviews, resume reviews and placement assistance." ),
-			'home_faqs'     => array( 'textarea', __( 'Home FAQs — one per line, "Question|Answer"', 'ezywe-lms' ), "Are these courses suitable for college students?|Yes. Our courses start from fundamentals and are designed for students and freshers, with weekend and evening batches that fit around college.\nDo I need a computer science background?|No. Many courses are open to any graduate. Each course page lists its prerequisites.\nAre classes online or in the classroom?|Both. You can choose live online classes or classroom training, and switch if your schedule changes.\nDo you provide placement support?|Yes. We help with resumes, mock interviews and job referrals. We do not promise guaranteed jobs — we prepare you to earn one.\nWill I get a certificate?|Yes. You receive a course-completion certificate after finishing the assessments and projects." ),
-			'certification' => array( 'textarea', __( 'Default certification text (course pages)', 'ezywe-lms' ), 'After completing the modules, assessments and capstone project, you receive an EzyWe course-completion certificate. Your certificate lists the skills and projects you completed, so recruiters can see exactly what you can do.' ),
-			'placement'     => array( 'textarea', __( 'Placement support points — one per line', 'ezywe-lms' ), "Resume & LinkedIn profile building\nMock technical and HR interviews\nPortfolio and GitHub review\nInterview referrals and job alerts\nSoft-skills and aptitude sessions" ),
-			'footer_about'  => array( 'textarea', __( 'Footer about text', 'ezywe-lms' ), 'EzyWe is a career-focused tech training platform helping college students and professionals master in-demand skills through live classes, real projects and placement support.' ),
 		),
 		__( 'Trust & proof (each section shows on the site only when filled in — use real details only)', 'ezywe-lms' ) => array(
 			'trust_points'  => array( 'textarea', __( 'Promises shown under the hero and on course pages — one per line', 'ezywe-lms' ), "Free demo class before you pay\nLive, instructor-led classes\nCourse-completion certificate\nPlacement assistance for every learner" ),
@@ -62,6 +49,9 @@ function ezl_settings_defaults() {
 }
 
 function ezl_opt( $key ) {
+	if ( isset( ezl_page_field_index()[ $key ] ) ) {
+		return ezl_page_value( $key ); // Edited on the page itself (see page-fields.php).
+	}
 	static $opts = null;
 	if ( null === $opts ) {
 		$opts = wp_parse_args( (array) get_option( 'ezl_settings', array() ), ezl_settings_defaults() );
@@ -126,7 +116,22 @@ function ezl_settings_page() {
 	?>
 	<div class="wrap ezl-settings">
 		<h1><?php esc_html_e( 'Site Settings', 'ezywe-lms' ); ?></h1>
-		<p><?php esc_html_e( 'Text and contact details used across the website. Courses are edited under Courses; page SEO is edited in Yoast SEO.', 'ezywe-lms' ); ?></p>
+		<p><?php esc_html_e( 'Site-wide details used on every page: brand, contact, social links and trust details. Courses are edited under Courses (shared course-page text: Courses → Course page template); page SEO is edited in Yoast SEO.', 'ezywe-lms' ); ?></p>
+		<div class="notice notice-info inline" style="padding:10px 14px">
+			<p style="margin:0 0 6px"><strong><?php esc_html_e( 'Page content is edited on each page.', 'ezywe-lms' ); ?></strong> <?php esc_html_e( 'Open a page below and scroll to its content box under the editor:', 'ezywe-lms' ); ?></p>
+			<p style="margin:0">
+				<?php
+				$links = array();
+				foreach ( ezl_page_kinds() as $kind => $k ) {
+					$id = ezl_page_kind_id( $kind );
+					if ( $id ) {
+						$links[] = '<a href="' . esc_url( get_edit_post_link( $id ) ) . '#ezl_page_content">' . esc_html( get_the_title( $id ) ) . '</a>';
+					}
+				}
+				echo implode( ' · ', $links ); // phpcs:ignore WordPress.Security.EscapeOutput
+				?>
+			</p>
+		</div>
 		<form method="post" action="options.php">
 			<?php settings_fields( 'ezl_settings' ); ?>
 			<?php foreach ( ezl_settings_schema() as $group => $fields ) : ?>

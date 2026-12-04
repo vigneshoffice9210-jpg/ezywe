@@ -4,6 +4,7 @@ import { useSite } from '../App.jsx';
 import { prefetch } from '../lib/api.js';
 import Brand from './Brand.jsx';
 import Icon from './Icon.jsx';
+import Search from './Search.jsx';
 
 export default function Header() {
   const { site, openEnquiry } = useSite();
@@ -43,6 +44,7 @@ export default function Header() {
     <header className={`site-header${scrolled ? ' is-scrolled' : ''}`}>
       <div className="container site-header__inner">
         <Brand name={site.brand || 'EzyWe'} id="hdr" />
+        <Search />
         <nav id="site-nav" className={`site-nav${open ? ' is-open' : ''}`} aria-label="Primary">
           <ul>
             {nav.map((n) => (

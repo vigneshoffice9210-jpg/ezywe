@@ -19,6 +19,10 @@ function ezl_course_fields() {
 				'mode'      => array( 'type' => 'text', 'label' => __( 'Training mode (e.g. Online & Classroom)', 'ezywe-lms' ) ),
 				'level'     => array( 'type' => 'select', 'label' => __( 'Level', 'ezywe-lms' ), 'options' => array( 'Beginner', 'Beginner to Advanced', 'Intermediate', 'Advanced' ) ),
 				'fee'       => array( 'type' => 'number', 'label' => __( 'Course fee (numbers only, leave empty to hide)', 'ezywe-lms' ) ),
+				'fee_original' => array( 'type' => 'number', 'label' => __( 'Original fee — shown struck through next to the course fee (optional)', 'ezywe-lms' ) ),
+				'enrolled'  => array( 'type' => 'text', 'label' => __( 'Learners enrolled, e.g. "1,200+" (optional — use real numbers only)', 'ezywe-lms' ) ),
+				'lms'       => array( 'type' => 'text', 'label' => __( 'Learning material access, e.g. "Lifetime LMS access"', 'ezywe-lms' ) ),
+				'stats'     => array( 'type' => 'lines', 'label' => __( 'Pricing card stats — one per line, "Value|Label" (e.g. 60+|Hands-on hours). Leave empty to build them from hours, modules and projects', 'ezywe-lms' ) ),
 				'icon'      => array( 'type' => 'select', 'label' => __( 'Card icon', 'ezywe-lms' ), 'options' => array( 'code', 'python', 'java', 'layers', 'brain', 'chart', 'database', 'cloud', 'infinity', 'bug', 'megaphone', 'shield', 'palette' ) ),
 				'featured'  => array( 'type' => 'checkbox', 'label' => __( 'Show on home page (featured)', 'ezywe-lms' ) ),
 				'highlights' => array( 'type' => 'lines', 'label' => __( 'Key highlights — one per line', 'ezywe-lms' ) ),
@@ -37,6 +41,38 @@ function ezl_course_fields() {
 					'fields' => array(
 						'title'  => array( 'type' => 'text', 'label' => __( 'Module title', 'ezywe-lms' ) ),
 						'topics' => array( 'type' => 'lines', 'label' => __( 'Topics — one per line', 'ezywe-lms' ) ),
+					),
+				),
+			),
+		),
+		'learning'   => array(
+			'label'  => __( 'Course page', 'ezywe-lms' ),
+			'fields' => array(
+				'learn'    => array(
+					'type'   => 'repeater',
+					'label'  => __( 'What you’ll learn (cards under the overview)', 'ezywe-lms' ),
+					'add'    => __( 'Add card', 'ezywe-lms' ),
+					'fields' => array(
+						'title'       => array( 'type' => 'text', 'label' => __( 'Title', 'ezywe-lms' ) ),
+						'description' => array( 'type' => 'lines', 'label' => __( 'Short description', 'ezywe-lms' ) ),
+					),
+				),
+				'included' => array(
+					'type'   => 'repeater',
+					'label'  => __( 'What’s included — leave empty to use the site default from Site Settings', 'ezywe-lms' ),
+					'add'    => __( 'Add item', 'ezywe-lms' ),
+					'fields' => array(
+						'title'  => array( 'type' => 'text', 'label' => __( 'Title', 'ezywe-lms' ) ),
+						'points' => array( 'type' => 'lines', 'label' => __( 'Points — one per line', 'ezywe-lms' ) ),
+					),
+				),
+				'salaries' => array(
+					'type'   => 'repeater',
+					'label'  => __( 'Salary table (job role and typical salary range)', 'ezywe-lms' ),
+					'add'    => __( 'Add role', 'ezywe-lms' ),
+					'fields' => array(
+						'role'   => array( 'type' => 'text', 'label' => __( 'Job role', 'ezywe-lms' ) ),
+						'salary' => array( 'type' => 'text', 'label' => __( 'Salary range, e.g. ₹3.5 – 6 LPA', 'ezywe-lms' ) ),
 					),
 				),
 			),
@@ -110,7 +146,7 @@ function ezl_get( $post_id, $key ) {
 		$rows = is_array( $val ) ? $val : array();
 		foreach ( $rows as &$row ) {
 			foreach ( $def['fields'] as $sk => $sd ) {
-				if ( 'lines' === $sd['type'] && 'topics' === $sk ) {
+				if ( 'lines' === $sd['type'] && in_array( $sk, array( 'topics', 'points' ), true ) ) {
 					$row[ $sk ] = array_values( array_filter( array_map( 'trim', preg_split( '/\r\n|\r|\n/', (string) ( $row[ $sk ] ?? '' ) ) ), 'strlen' ) );
 				}
 			}
