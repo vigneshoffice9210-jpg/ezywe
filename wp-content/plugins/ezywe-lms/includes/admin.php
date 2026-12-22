@@ -91,11 +91,11 @@ add_filter( 'login_headerurl', function () {
 	return home_url( '/' );
 } );
 add_action( 'login_enqueue_scripts', function () {
-	$logo = get_theme_file_uri( 'assets/logo.svg' );
+	$logo = get_theme_file_uri( 'assets/logo-ezywe-light.png' );
 	?>
 	<style>
 		body.login{background:radial-gradient(900px 500px at 0% 0%,#7c2cf0 0,transparent 60%),radial-gradient(800px 500px at 100% 100%,#2b0a7a 0,transparent 60%),#0d0628;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-		.login h1 a{background:url(<?php echo esc_url( $logo ); ?>) center/contain no-repeat;width:240px;height:70px}
+		body.login h1 a, body.login h1.wp-login-logo a{background:url(<?php echo esc_url( $logo ); ?>) center/contain no-repeat;width:260px;height:80px}
 		.login form{border:0;border-radius:18px;box-shadow:0 30px 70px rgba(0,0,0,.45);padding:28px 26px}
 		.login label{color:#160b40;font-weight:600}
 		.login input[type=text],.login input[type=password]{border-radius:10px;border:1.5px solid #ddd6f5}

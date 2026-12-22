@@ -17,7 +17,7 @@ export default function Footer() {
     <footer className="site-footer">
       <div className="container site-footer__grid">
         <div className="site-footer__about">
-          <Brand name={site.brand || 'EzyWe'} id="ftr" />
+          <Brand name={site.brand || 'EzyWe'} variant="light" />
           <p>{site.footerAbout}</p>
           <div className="site-footer__follow">
             <h2 className="site-footer__title">Follow us</h2>

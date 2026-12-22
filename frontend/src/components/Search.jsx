@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { boot, prefetch } from '../lib/api.js';
+import { boot, prefetch, searchSite } from '../lib/api.js';
 import Icon from './Icon.jsx';
 
 const LABELS = { course: 'Courses', category: 'Categories', student: 'Placed students', post: 'Blog', page: 'Pages' };
@@ -56,10 +56,10 @@ export default function Search() {
     setLoading(true);
     const ctrl = new AbortController();
     const t = setTimeout(() => {
-      fetch(`${boot.api}search?q=${encodeURIComponent(term)}`, { signal: ctrl.signal, headers: { Accept: 'application/json' } })
-        .then((r) => r.json())
-        .then((j) => {
-          const list = j.results || [];
+      // Cached in the Redux store per search term.
+      searchSite(term)
+        .then((list) => {
+          if (ctrl.signal.aborted) return;
           memo.set(term, list);
           setResults(list);
           if (pendingEnter.current) {

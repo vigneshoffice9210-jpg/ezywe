@@ -110,9 +110,12 @@ function ezl_course_fields() {
 		'batches'    => array(
 			'label'  => __( 'Batches', 'ezywe-lms' ),
 			'fields' => array(
+				'batch_auto'         => array( 'type' => 'select', 'label' => __( 'Batch dates (pattern and timings: Courses → Batch schedule)', 'ezywe-lms' ), 'options' => array( EZL_BATCH_AUTO, EZL_BATCH_MANUAL, EZL_BATCH_BOTH ) ),
+				'batch_weekday_time' => array( 'type' => 'text', 'label' => __( 'Weekday timing for this course (leave empty to use the schedule’s)', 'ezywe-lms' ) ),
+				'batch_weekend_time' => array( 'type' => 'text', 'label' => __( 'Weekend timing for this course (leave empty to use the schedule’s)', 'ezywe-lms' ) ),
 				'batches' => array(
 					'type'   => 'repeater',
-					'label'  => __( 'Upcoming batches', 'ezywe-lms' ),
+					'label'  => __( 'Manual batches (used with “Manual dates only” or “Automatic + manual dates”)', 'ezywe-lms' ),
 					'add'    => __( 'Add batch', 'ezywe-lms' ),
 					'fields' => array(
 						'date'   => array( 'type' => 'date', 'label' => __( 'Start date', 'ezywe-lms' ) ),

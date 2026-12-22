@@ -33,7 +33,6 @@ export default function Home({ data }) {
         <div className="container hero__grid">
           <div className="hero__copy">
             <p className="hero__badge">
-              <span className="hero__dot" aria-hidden="true" />
               {nextBatch ? <>Next batch starts <strong>{formatDate(nextBatch, { day: 'numeric', month: 'long' })}</strong></> : (hero.badge || 'Admissions open')}
             </p>
             <h1 id="hero-title" className="hero__title"><Highlight text={hero.title} /></h1>
@@ -161,41 +160,6 @@ export default function Home({ data }) {
         </section>
       )}
 
-      {/* UPCOMING BATCHES */}
-      {batches.length > 0 && (
-        <section className="section" aria-labelledby="batch-title">
-          <div className="container">
-            <div className="section-head section-head--row">
-              <div>
-                {hd('batches').eyebrow && <span className="eyebrow">{hd('batches').eyebrow}</span>}
-                <h2 id="batch-title">{hd('batches').title}</h2>
-                {hd('batches').text && <p>{hd('batches').text}</p>}
-              </div>
-              <Link to="/courses/" className="link-arrow">All courses <Icon name="arrow" /></Link>
-            </div>
-            <div className="table-wrap">
-              <table className="batch-table">
-                <thead><tr><th scope="col">Course</th><th scope="col">Starts</th><th scope="col">Timing</th><th scope="col">Mode</th><th scope="col"><span className="sr-only">Action</span></th></tr></thead>
-                <tbody>
-                  {batches.map((b, i) => (
-                    <tr key={i}>
-                      <td><Link to={b.path}>{b.course}</Link></td>
-                      <td><Icon name="calendar" /> {formatDate(b.date, { weekday: 'short', day: 'numeric', month: 'short' })}</td>
-                      <td>{b.timing}</td>
-                      <td>{b.mode}</td>
-                      <td><button type="button" className="btn btn--outline btn--sm" onClick={() => openEnquiry(b.course)}>Enquire</button></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {data.content && (
-        <section className="section"><div className="container container--narrow"><Html html={data.content} /></div></section>
-      )}
 
       {/* FAQ */}
       {faqs.length > 0 && (

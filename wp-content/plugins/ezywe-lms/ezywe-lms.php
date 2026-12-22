@@ -16,9 +16,12 @@ define( 'EZL_URL', plugin_dir_url( __FILE__ ) );
 
 require_once EZL_DIR . 'includes/post-types.php';
 require_once EZL_DIR . 'includes/course-fields.php';
+require_once EZL_DIR . 'includes/batch-schedule.php';
+require_once EZL_DIR . 'includes/cache.php';
 require_once EZL_DIR . 'includes/settings.php';
 require_once EZL_DIR . 'includes/page-fields.php';
 require_once EZL_DIR . 'includes/data.php';
+require_once EZL_DIR . 'includes/menu-fields.php';
 require_once EZL_DIR . 'includes/post-fields.php';
 require_once EZL_DIR . 'includes/seo.php';
 require_once EZL_DIR . 'includes/api.php';

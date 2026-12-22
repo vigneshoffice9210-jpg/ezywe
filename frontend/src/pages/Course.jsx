@@ -14,7 +14,8 @@ function money(v, currency) {
   return new Intl.NumberFormat('en-IN', { style: 'currency', currency: currency || 'INR', maximumFractionDigits: 0 }).format(v);
 }
 
-function batchType(timing = '') {
+function batchType(timing = '', type = '') {
+  if (type) return type === 'weekend' ? 'Weekend' : 'Weekdays';
   if (/weekend|sat|sun/i.test(timing)) return 'Weekend';
   if (/fast/i.test(timing)) return 'Fast track';
   return 'Weekdays';
@@ -204,7 +205,7 @@ export default function Course({ data: c }) {
             <div className="batch-cards">
               {c.batches.map((b, i) => (
                 <article key={i} className="batch-card">
-                  <span className={`batch-card__type batch-card__type--${batchType(b.timing).replace(/\s/g, '').toLowerCase()}`}>{batchType(b.timing)}</span>
+                  <span className={`batch-card__type batch-card__type--${batchType(b.timing, b.type).replace(/\s/g, '').toLowerCase()}`}>{batchType(b.timing, b.type)}</span>
                   <p className="batch-card__date">
                     {b.date ? <><strong>{formatDate(b.date, { day: 'numeric' })}</strong><span>{formatDate(b.date, { month: 'short', year: 'numeric' })}<small>{formatDate(b.date, { weekday: 'long' })}</small></span></> : <strong className="batch-card__tba">Date to be announced</strong>}
                   </p>

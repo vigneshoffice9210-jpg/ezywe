@@ -80,13 +80,34 @@ function ezl_trust_data() {
 	);
 }
 
+/**
+ * Upcoming batches of a course: the automatic monthly schedule (batch-schedule.php), its
+ * manual dates, or both — as chosen on the course's Batches tab (empty = automatic).
+ */
 function ezl_upcoming_batches( $post_id ) {
-	$today = gmdate( 'Y-m-d' );
-	$rows  = array_values( array_filter( ezl_get( $post_id, 'batches' ), function ( $b ) use ( $today ) {
-		return empty( $b['date'] ) || $b['date'] >= $today;
-	} ) );
+	$source = ezl_get( $post_id, 'batch_auto' );
+	$rows   = array();
+	if ( EZL_BATCH_AUTO !== $source && '' !== $source ) {
+		$today = wp_date( 'Y-m-d' );
+		foreach ( ezl_get( $post_id, 'batches' ) as $b ) {
+			if ( empty( $b['date'] ) || $b['date'] >= $today ) {
+				$rows[] = array_merge( $b, array( 'type' => ezl_batch_type_of( $b['timing'] ?? '' ) ) );
+			}
+		}
+	}
+	if ( EZL_BATCH_MANUAL !== $source ) {
+		$taken = array();
+		foreach ( $rows as $b ) {
+			$taken[ ( $b['date'] ?? '' ) . $b['type'] ] = true;
+		}
+		foreach ( ezl_auto_batches( $post_id ) as $b ) {
+			if ( empty( $taken[ $b['date'] . $b['type'] ] ) ) {
+				$rows[] = $b;
+			}
+		}
+	}
 	usort( $rows, function ( $a, $b ) {
-		return strcmp( $a['date'] ?? '', $b['date'] ?? '' );
+		return strcmp( $a['date'] ?? '9', $b['date'] ?? '9' ); // Undated ("to be announced") last.
 	} );
 	return $rows;
 }
@@ -212,28 +233,59 @@ function ezl_post_card( $p ) {
 	);
 }
 
-function ezl_menu( $location, $fallback ) {
-	$locations = get_nav_menu_locations();
-	if ( empty( $locations[ $location ] ) ) {
-		return $fallback;
-	}
-	$items = wp_get_nav_menu_items( $locations[ $location ] );
-	if ( ! $items ) {
-		return $fallback;
-	}
+// ezl_menu() — the header/footer menus with their EzyWe options — is in menu-fields.php.
+
+/** Global data needed on every page (header, footer, forms). */
+/**
+ * Course mega menu: every course category (Courses → Categories, in their order) with its
+ * published courses. Updates by itself when courses or categories change.
+ * $only: category slugs to include (empty = all), set per menu item in Appearance → Menus.
+ */
+function ezl_course_menu( $only = array() ) {
 	$out = array();
-	foreach ( $items as $it ) {
-		if ( (int) $it->menu_item_parent ) {
+	foreach ( ezl_categories() as $cat ) {
+		if ( $only && ! in_array( $cat['slug'], (array) $only, true ) ) {
 			continue;
 		}
-		$external = 0 !== strpos( $it->url, home_url() );
-		$out[]    = array( 'title' => ezl_t( $it->title ), 'path' => $external ? $it->url : ezl_rel( $it->url ), 'external' => $external );
+		$courses = get_posts( array(
+			'post_type'   => 'course',
+			'post_status' => 'publish',
+			'numberposts' => -1,
+			'orderby'     => 'menu_order title',
+			'order'       => 'ASC',
+			'tax_query'   => array( array( 'taxonomy' => 'course_category', 'field' => 'slug', 'terms' => $cat['slug'] ) ),
+		) );
+		if ( ! $courses ) {
+			continue;
+		}
+		$items = array_map( function ( $c ) {
+			return array(
+				'title'    => ezl_t( get_the_title( $c ) ),
+				'path'     => ezl_rel( get_permalink( $c ) ),
+				'icon'     => ezl_get( $c->ID, 'icon' ),
+				'duration' => ezl_get( $c->ID, 'duration' ),
+				'level'    => ezl_get( $c->ID, 'level' ),
+			);
+		}, $courses );
+		$out[] = array(
+			'name'    => $cat['name'],
+			'slug'    => $cat['slug'],
+			'path'    => $cat['path'],
+			'text'    => $cat['description'],
+			'icon'    => $items[0]['icon'],
+			'courses' => $items,
+		);
 	}
 	return $out;
 }
 
-/** Global data needed on every page (header, footer, forms). */
+/** Site-wide data (brand, menus, contact…), cached like pages. */
 function ezl_site_data() {
+	return ezl_cached( 'site', 'site', 'ezl_site_data_live' );
+}
+
+/** Build the site-wide data (no cache). */
+function ezl_site_data_live() {
 	$courses = array_map( function ( $c ) {
 		return array( 'title' => ezl_t( get_the_title( $c ) ), 'path' => ezl_rel( get_permalink( $c ) ) );
 	}, ezl_all_courses() );
@@ -325,7 +377,20 @@ function ezl_yoast() {
 /**
  * Resolve a site-relative path to { status, type, data, seo }.
  */
+/**
+ * Page data for a path, from the server cache when possible (see cache.php).
+ * Only real pages are cached, so random 404 URLs can't fill the cache.
+ */
 function ezl_resolve( $path ) {
+	return ezl_cached( 'route', ezl_rel( $path ), function () use ( $path ) {
+		return ezl_resolve_live( $path );
+	}, function ( $res ) {
+		return 200 === (int) ( $res['status'] ?? 0 );
+	} );
+}
+
+/** Build the page data for a path (no cache). */
+function ezl_resolve_live( $path ) {
 	$path  = trim( (string) wp_parse_url( '/' . ltrim( (string) $path, '/' ), PHP_URL_PATH ), '/' );
 	$parts = '' === $path ? array() : explode( '/', $path );
 	$y     = ezl_yoast();

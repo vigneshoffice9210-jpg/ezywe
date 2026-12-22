@@ -32,9 +32,8 @@ return array(
 		'h_home_finder'      => array( 'head', __( 'Section heading', $t ), array( 'Course finder', 'Not sure which course is right for you?', 'Answer two quick questions and we will suggest where to start. Prefer to talk it through? Our counsellors will map a path for you — free.' ) ),
 		'home_finder_points' => array( 'textarea', __( 'Tick-list points — one per line', $t ), "Advice based on your background and goals\nHonest answers about fees, duration and outcomes\nNo pressure to enrol" ),
 	),
-	__( 'Reviews, batches & blog', $t ) => array(
+	__( 'Reviews & blog', $t ) => array(
 		'h_home_reviews' => array( 'head', __( 'Student reviews heading', $t ), array( 'Student reviews', 'What our learners say', '' ) ),
-		'h_home_batches' => array( 'head', __( 'Upcoming batches heading', $t ), array( 'Upcoming batches', 'Reserve your seat in the next batch', '' ) ),
 		'h_home_blog'    => array( 'head', __( 'Blog section heading', $t ), array( 'Career guides', 'From our blog', '' ) ),
 	),
 	__( 'FAQ', $t ) => array(

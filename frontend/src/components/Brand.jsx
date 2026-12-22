@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom';
+import logo from '../assets/logo-ezywe.webp';
+import logoLight from '../assets/logo-ezywe-light.webp';
 
 export function Mark({ className = 'mark', id = 'mk' }) {
   return (
@@ -16,17 +18,14 @@ export function Mark({ className = 'mark', id = 'mk' }) {
   );
 }
 
-export default function Brand({ name = 'EzyWe', id = 'brand' }) {
-  const ezy = name.slice(0, 3);
-  const rest = name.slice(3);
+/**
+ * Site logo (image). variant="light" is for dark backgrounds such as the footer:
+ * the dark "Ezy" lettering is white there.
+ */
+export default function Brand({ name = 'EzyWe', variant = 'dark' }) {
   return (
-    <Link to="/" className="brand" aria-label={`${name} — home`}>
-      <Mark id={id} />
-      <span className="brand__sep" aria-hidden="true" />
-      <span className="brand__word">
-        {ezy}
-        <span>{rest}</span>
-      </span>
+    <Link to="/" className={`brand brand--${variant}`} aria-label={`${name} — home`}>
+      <img className="brand__logo" src={variant === 'light' ? logoLight : logo} alt={name} width="480" height="146" />
     </Link>
   );
 }

@@ -1,11 +1,160 @@
 {
+  "_Blog-BvBAON7Z.js": {
+    "file": "assets/Blog-BvBAON7Z.js",
+    "name": "Blog",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/main.jsx"
+    ]
+  },
+  "_CourseCard-CSjyFD-a.js": {
+    "file": "assets/CourseCard-CSjyFD-a.js",
+    "name": "CourseCard",
+    "imports": [
+      "src/main.jsx"
+    ]
+  },
+  "_Trust-DS5Eiwug.js": {
+    "file": "assets/Trust-DS5Eiwug.js",
+    "name": "Trust",
+    "imports": [
+      "src/main.jsx"
+    ]
+  },
+  "src/assets/logo-ezywe-light.webp": {
+    "file": "assets/logo-ezywe-light-ZF_SVJSh.webp",
+    "src": "src/assets/logo-ezywe-light.webp"
+  },
+  "src/assets/logo-ezywe.webp": {
+    "file": "assets/logo-ezywe-CmAIvgq9.webp",
+    "src": "src/assets/logo-ezywe.webp"
+  },
   "src/main.jsx": {
-    "file": "assets/main-BQIOmtbg.js",
+    "file": "assets/main-C_Epqds_.js",
     "name": "main",
     "src": "src/main.jsx",
     "isEntry": true,
+    "dynamicImports": [
+      "src/pages/Home.jsx",
+      "src/pages/Courses.jsx",
+      "src/pages/Courses.jsx",
+      "src/pages/Course.jsx",
+      "_Blog-BvBAON7Z.js",
+      "src/pages/Post.jsx",
+      "src/pages/Page.jsx",
+      "src/pages/About.jsx",
+      "src/pages/Contact.jsx",
+      "src/pages/Corporate.jsx",
+      "src/pages/Placements.jsx",
+      "src/pages/NotFound.jsx"
+    ],
     "css": [
-      "assets/main-C9W8E85Q.css"
+      "assets/main-DEI00Wfr.css"
+    ],
+    "assets": [
+      "assets/logo-ezywe-CmAIvgq9.webp",
+      "assets/logo-ezywe-light-ZF_SVJSh.webp"
+    ]
+  },
+  "src/pages/About.jsx": {
+    "file": "assets/About-DajV2nr5.js",
+    "name": "About",
+    "src": "src/pages/About.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/main.jsx",
+      "_Trust-DS5Eiwug.js"
+    ]
+  },
+  "src/pages/Contact.jsx": {
+    "file": "assets/Contact-BJ8wSv6O.js",
+    "name": "Contact",
+    "src": "src/pages/Contact.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/main.jsx"
+    ]
+  },
+  "src/pages/Corporate.jsx": {
+    "file": "assets/Corporate-CYYNUpef.js",
+    "name": "Corporate",
+    "src": "src/pages/Corporate.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/main.jsx",
+      "_Trust-DS5Eiwug.js"
+    ]
+  },
+  "src/pages/Course.jsx": {
+    "file": "assets/Course-Dod0oO4F.js",
+    "name": "Course",
+    "src": "src/pages/Course.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/main.jsx",
+      "_CourseCard-CSjyFD-a.js",
+      "_Trust-DS5Eiwug.js"
+    ]
+  },
+  "src/pages/Courses.jsx": {
+    "file": "assets/Courses-BQvRX8vf.js",
+    "name": "Courses",
+    "src": "src/pages/Courses.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/main.jsx",
+      "_CourseCard-CSjyFD-a.js"
+    ]
+  },
+  "src/pages/Home.jsx": {
+    "file": "assets/Home-C-ZGK7R1.js",
+    "name": "Home",
+    "src": "src/pages/Home.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/main.jsx",
+      "_CourseCard-CSjyFD-a.js",
+      "_Trust-DS5Eiwug.js"
+    ]
+  },
+  "src/pages/NotFound.jsx": {
+    "file": "assets/NotFound-CgTKnnLL.js",
+    "name": "NotFound",
+    "src": "src/pages/NotFound.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/main.jsx",
+      "_CourseCard-CSjyFD-a.js"
+    ]
+  },
+  "src/pages/Page.jsx": {
+    "file": "assets/Page-BEgOi1Wl.js",
+    "name": "Page",
+    "src": "src/pages/Page.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/main.jsx",
+      "src/pages/Post.jsx",
+      "_Blog-BvBAON7Z.js"
+    ]
+  },
+  "src/pages/Placements.jsx": {
+    "file": "assets/Placements-B7njMxHH.js",
+    "name": "Placements",
+    "src": "src/pages/Placements.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/main.jsx"
+    ]
+  },
+  "src/pages/Post.jsx": {
+    "file": "assets/Post-D0FhvxUf.js",
+    "name": "Post",
+    "src": "src/pages/Post.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/main.jsx",
+      "_Blog-BvBAON7Z.js"
     ]
   }
 }
